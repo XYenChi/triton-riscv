@@ -3,7 +3,7 @@ import triton
 import triton.language as tl
 import sys
 
-from triton.backends.triton_shared.driver import CPUDriver
+from triton.backends.riscv.driver import CPUDriver
 
 triton.runtime.driver.set_active(CPUDriver())
 

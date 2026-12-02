@@ -1112,7 +1112,7 @@ class CPUOptions:
     # Triton 3.9's frontend reads these off the backend options: backend_name in
     # the atomic type-checking path (it branches on "hip"), the other two when
     # dot's input precision or fp8 operands are defaulted.
-    backend_name: str = "triton_riscv"
+    backend_name: str = "riscv"
     default_dot_input_precision: str = "ieee"
     deprecated_fp8_dot_operand_dtypes: Tuple[str] = ()
     num_warps: int = 0
@@ -1156,7 +1156,7 @@ class CPUBackend(BaseBackend):
 
     @staticmethod
     def supports_target(target: GPUTarget):
-        return target.backend in {"cpu", "boscame"}
+        return target.backend in {"riscv", "boscame"}
 
     def __init__(self, target: GPUTarget) -> None:
         super().__init__(target)

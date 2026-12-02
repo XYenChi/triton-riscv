@@ -236,7 +236,12 @@ sure the torch you install has AMD support.
 pip install torch   # a build that can use AMD GPUs
 ```
 
-To force the CPU backend, set `TRITON_DEFAULT_BACKEND=triton_shared`.
+Select the RISC-V driver explicitly with `TRITON_DEFAULT_BACKEND=riscv`.
+The plugin registers as `riscv` alongside `amd` and `nvidia`. CPU tensors keep
+their PyTorch device type `cpu`. With an Inductor build that supports this
+provider, select it with `torch.compile(fn, options={"triton_backend": "riscv"})`.
+The same Inductor option accepts `"amd"` on ROCm or `"nvidia"` on CUDA.
+Existing imports of `triton.backends.triton_shared` move to `triton.backends.riscv`.
 
 The wheel does not ship the ROCm runtime: it needs a working ROCm installation and an AMD
 GPU.

@@ -906,12 +906,15 @@ class CPUDriver(DriverBase):
 
     @staticmethod
     def is_active():
-        # This backend has no dedicated device, so it must only claim to be the
-        # active driver when no GPU backend is present. That keeps
-        # `triton.runtime.driver` selection unambiguous on GPU machines while
-        # still making ``pip install triton-riscv`` usable on CPU-only hosts.
-        if os.environ.get("TRITON_DEFAULT_BACKEND") == "triton_shared":
+        # Prefer the native GPU driver or a generic CPU driver when either is
+        # available. Explicit selection still works for cross-compilation.
+        if os.environ.get("TRITON_DEFAULT_BACKEND") == "riscv":
             return True
+        if not platform.machine().lower().startswith("riscv"):
+            return False
+        cpu = triton.backends.backends.get("cpu")
+        if cpu is not None and cpu.driver.is_active():
+            return False
         try:
             import torch
         except ImportError:
@@ -942,7 +945,7 @@ class CPUDriver(DriverBase):
         return
 
     def get_current_target(self):
-        return GPUTarget("cpu", 0, 0)
+        return GPUTarget("riscv", 0, 0)
 
     def get_active_torch_device(self):
         import torch
