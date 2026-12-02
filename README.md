@@ -239,7 +239,7 @@ pip install torch   # a build that can use AMD GPUs
 Select the RISC-V driver explicitly with `TRITON_DEFAULT_BACKEND=riscv`.
 The plugin registers as `riscv` alongside `amd` and `nvidia`. CPU tensors keep
 their PyTorch device type `cpu`. With an Inductor build that supports this
-provider, select it with `torch.compile(fn, options={"triton_backend": "riscv"})`.
+provider, select it with `torch.compile(fn, options={"triton_riscv": "riscv"})`.
 The same Inductor option accepts `"amd"` on ROCm or `"nvidia"` on CUDA.
 Existing imports of `triton.backends.triton_shared` move to `triton.backends.riscv`.
 
