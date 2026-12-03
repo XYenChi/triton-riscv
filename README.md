@@ -110,10 +110,18 @@ to `TRITON_DEFAULT_BACKEND=riscv` and update imports from
 `triton.backends.triton_shared` to `triton.backends.riscv`. Triton resolves the
 environment variable against registered entry points before calling a driver. With
 only the renamed plugin installed, the old value raises `Unknown backend device`
-and the old import raises `ModuleNotFoundError`. As a transition for source
-checkouts, sourcing `scripts/env.sh` translates the old environment value and prints
-a deprecation notice if this is the only registered provider of the two. A separately
-installed `triton_shared` entry point retains its own meaning.
+and the old import raises `ModuleNotFoundError`. For a source checkout, activate the intended
+Python environment before sourcing `scripts/env.sh`. The script translates the old
+value to `riscv` and prints a deprecation notice only when the `python3` on
+`PATH` sees a `riscv` entry point in the `triton.backends` group and no
+`triton_shared` entry point. With `TRITON_BACKENDS_IN_TREE=1`, the script checks
+the provider directories under that interpreter's `triton.backends` package
+instead. In either mode a separate `triton_shared` provider keeps the old name.
+
+Previously, migration required `python3` to import the plugin successfully.
+The check now reads registration names without importing Triton or loading native
+libraries. A migration notice confirms the selector change only. Running a kernel
+still requires a working plugin installation.
 
 The MLIR tool keeps the name `triton-shared-opt` and the override
 `TRITON_SHARED_OPT_PATH`. The `TRITON_SHARED_*` tool settings and internal launcher

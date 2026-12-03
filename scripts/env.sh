@@ -35,9 +35,33 @@ export PYTHONSAFEPATH=1
 # Migrate this project's former selector when sourcing an existing development
 # environment. A separately installed triton_shared plugin owns its own name.
 if [[ ${TRITON_DEFAULT_BACKEND:-} == triton_shared ]] && python3 -c '
-from triton.backends import backends
-raise SystemExit(not ("riscv" in backends and "triton_shared" not in backends))
-' 2>/dev/null; then
+import os
+import sys
+
+if os.environ.get("TRITON_BACKENDS_IN_TREE") == "1":
+    from importlib.machinery import PathFinder
+    from importlib.util import find_spec
+    from pathlib import Path
+
+    # Looking up a dotted name with find_spec would import its parent.
+    triton = find_spec("triton")
+    paths = triton.submodule_search_locations if triton else None
+    package = PathFinder.find_spec("triton.backends", paths) if paths else None
+    if not package or not package.origin:
+        sys.exit(1)
+    root = Path(package.origin).parent
+    migrate = (root / "riscv").is_dir() and not (root / "triton_shared").is_dir()
+else:
+    if sys.version_info >= (3, 10):
+        from importlib.metadata import entry_points
+    else:
+        from importlib_metadata import entry_points
+
+    names = {ep.name for ep in entry_points(group="triton.backends")}
+    migrate = "riscv" in names and "triton_shared" not in names
+
+sys.exit(not migrate)
+'; then
   echo "TRITON_DEFAULT_BACKEND=triton_shared is deprecated for Triton-RISCV; using riscv." >&2
   export TRITON_DEFAULT_BACKEND=riscv
 fi
