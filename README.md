@@ -84,8 +84,40 @@ source scripts/env.sh
 python3 -c "import triton; print(triton.__version__, triton.runtime.driver.active.get_current_target())"
 ```
 
-On RISC-V it prints `3.9.0 GPUTarget(backend='cpu', arch=0, warp_size=0)`; on RISC-V with an AMD GPU
-it prints `3.9.0 GPUTarget(backend='hip', arch='gfx942', warp_size=64)`, with the GPU's own arch.
+With the RISC-V driver active, the target is `GPUTarget(backend='riscv', arch=0, warp_size=0)`.
+An active AMD driver reports `hip` and the GPU's architecture and warp size.
+
+### Selecting the RISC-V backend
+
+The Triton entry point is `riscv`. On a RISC-V host the driver activates automatically
+when the generic `cpu` driver is inactive or absent and PyTorch reports no available
+CUDA/ROCm GPU. An installation without PyTorch can also activate the driver.
+To select this plugin explicitly when another driver is active, set the environment
+variable before starting your Triton program:
+
+```sh
+export TRITON_DEFAULT_BACKEND=riscv
+```
+
+For CPU tensors, the [XYenChi Inductor branch](https://github.com/XYenChi/pytorch/tree/codex/inductor-riscv-provider)
+also supports per-function selection with `torch.compile(fn, options={"triton_riscv": "riscv"})`.
+This works without the environment variable. On that branch the same string-valued
+option accepts `"amd"` for ROCm and `"nvidia"` for CUDA. The tensor device stays `cpu`
+when using the RISC-V plugin.
+
+**Migrating from the old plugin name.** Change `TRITON_DEFAULT_BACKEND=triton_shared`
+to `TRITON_DEFAULT_BACKEND=riscv` and update imports from
+`triton.backends.triton_shared` to `triton.backends.riscv`. Triton resolves the
+environment variable against registered entry points before calling a driver. With
+only the renamed plugin installed, the old value raises `Unknown backend device`
+and the old import raises `ModuleNotFoundError`. As a transition for source
+checkouts, sourcing `scripts/env.sh` translates the old environment value and prints
+a deprecation notice if this is the only registered provider of the two. A separately
+installed `triton_shared` entry point retains its own meaning.
+
+The MLIR tool keeps the name `triton-shared-opt` and the override
+`TRITON_SHARED_OPT_PATH`. The `TRITON_SHARED_*` tool settings and internal launcher
+cache identifiers are independent of the Triton entry-point name.
 
 ## Quick start
 
@@ -235,13 +267,6 @@ sure the torch you install has AMD support.
 ```sh
 pip install torch   # a build that can use AMD GPUs
 ```
-
-Select the RISC-V driver explicitly with `TRITON_DEFAULT_BACKEND=riscv`.
-The plugin registers as `riscv` alongside `amd` and `nvidia`. CPU tensors keep
-their PyTorch device type `cpu`. With an Inductor build that supports this
-provider, select it with `torch.compile(fn, options={"triton_riscv": "riscv"})`.
-The same Inductor option accepts `"amd"` on ROCm or `"nvidia"` on CUDA.
-Existing imports of `triton.backends.triton_shared` move to `triton.backends.riscv`.
 
 The wheel does not ship the ROCm runtime: it needs a working ROCm installation and an AMD
 GPU.

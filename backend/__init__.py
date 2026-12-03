@@ -1,4 +1,4 @@
-"""The triton-shared backend.
+"""The RISC-V backend for Triton.
 
 Triton's TRITON_PLUGIN_DIRS support installs this directory as
 ``triton.backends.riscv``: it symlinks it into the Triton package,

@@ -31,3 +31,13 @@ unset amd_codegen
 export PATH="${LLVM_SYSPATH}/bin:${_TRITON_RISCV_DIR}/.cache/buddy/bin:${PATH}"
 # Keep the repository's own triton/ checkout from shadowing the installed one.
 export PYTHONSAFEPATH=1
+
+# Migrate this project's former selector when sourcing an existing development
+# environment. A separately installed triton_shared plugin owns its own name.
+if [[ ${TRITON_DEFAULT_BACKEND:-} == triton_shared ]] && python3 -c '
+from triton.backends import backends
+raise SystemExit(not ("riscv" in backends and "triton_shared" not in backends))
+' 2>/dev/null; then
+  echo "TRITON_DEFAULT_BACKEND=triton_shared is deprecated for Triton-RISCV; using riscv." >&2
+  export TRITON_DEFAULT_BACKEND=riscv
+fi

@@ -912,8 +912,11 @@ class CPUDriver(DriverBase):
             return True
         if not platform.machine().lower().startswith("riscv"):
             return False
-        cpu = triton.backends.backends.get("cpu")
-        if cpu is not None and cpu.driver.is_active():
+        from triton.backends import backends
+
+        cpu_driver = getattr(backends.get("cpu"), "driver", None)
+        cpu_is_active = getattr(cpu_driver, "is_active", None)
+        if callable(cpu_is_active) and cpu_is_active():
             return False
         try:
             import torch
