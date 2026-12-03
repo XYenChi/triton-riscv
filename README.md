@@ -99,11 +99,18 @@ variable before starting your Triton program:
 export TRITON_DEFAULT_BACKEND=riscv
 ```
 
-For CPU tensors, the [XYenChi Inductor branch](https://github.com/XYenChi/pytorch/tree/codex/inductor-riscv-provider)
-also supports per-function selection with `torch.compile(fn, options={"triton_riscv": "riscv"})`.
-This works without the environment variable. On that branch the same string-valued
-option accepts `"amd"` for ROCm and `"nvidia"` for CUDA. The tensor device stays `cpu`
-when using the RISC-V plugin.
+For CPU tensors, the [XYenChi Inductor branch](https://github.com/XYenChi/pytorch/tree/codex/inductor-triton-provider)
+supports per-function selection with `torch.compile(fn, options={"triton_provider": "riscv"})`.
+This works without setting an environment variable. The option also accepts
+`"amd"` for ROCm and `"nvidia"` for CUDA. Each value applies only to its device
+type. For example, a CPU graph keeps its usual CPU code generator when the
+provider is `"nvidia"`. RISC-V kernels use ordinary CPU tensors.
+
+On that branch, `triton_riscv` is a deprecated alias for `triton_provider`.
+Replace `cpu_backend="riscv"` with `triton_provider="riscv"`. The separate
+`cpu_backend="triton"` setting enables Triton CPU code generation with automatic
+provider selection. On a RISC-V host it prefers an installed generic `cpu`
+plugin and otherwise uses `riscv`.
 
 **Migrating from the old plugin name.** Change `TRITON_DEFAULT_BACKEND=triton_shared`
 to `TRITON_DEFAULT_BACKEND=riscv` and update imports from
