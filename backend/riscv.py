@@ -383,7 +383,7 @@ def compile_to_elf(
     previous = {name: os.environ.get(name) for name in updates}
     os.environ.update(updates)
     try:
-        compiled = triton.compile(source, target=GPUTarget("cpu", 0, 0))
+        compiled = triton.compile(source, target=GPUTarget("riscv", 0, 0))
     finally:
         for name, value in previous.items():
             if value is None:
