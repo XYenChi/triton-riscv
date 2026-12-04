@@ -161,6 +161,8 @@ rm -rf "${CONTAINER_TRITON_DIR}/build"
 
 "${CONTAINER_PLUGIN_DIR}/scripts/build.sh"
 
+bash "${CONTAINER_PLUGIN_DIR}/scripts/stage-wheel-launcher.sh" "${CONTAINER_PLUGIN_DIR}/backend/bin"
+
 # The wheel cannot hold symlinks, so materialise the LLVM tools before packaging.
 for tool in opt mlir-translate buddy-llc llvm-objdump llvm-readobj buddy-opt buddy-translate; do
     if [ -L "${CONTAINER_PLUGIN_DIR}/backend/bin/${tool}" ]; then
